@@ -1,0 +1,544 @@
+@model Aviato.Models.TopSongViewModel
+@{
+    ViewData["Title"] = "Your Top Song";
+}
+
+<style>
+    :root {
+        --aviato-pink: #ec4899;
+        --aviato-pink-light: #f472b6;
+        --aviato-rose: #fb7185;
+        --aviato-bg-gradient-start: #ffeef8;
+        --aviato-bg-gradient-mid: #ffe5f1;
+        --aviato-bg-gradient-end: #fce8f3;
+        --aviato-card-bg: rgba(255, 255, 255, 0.95);
+        --aviato-light-bg: #fdf2f8;
+        --aviato-lighter-bg: #fce7f3;
+        --aviato-text-primary: #1f2937;
+        --aviato-text-secondary: #6b7280;
+        --aviato-text-muted: #9ca3af;
+        --aviato-purple: #9f7aea;
+        --aviato-border: rgba(236, 72, 153, 0.1);
+        --aviato-shadow: rgba(236, 72, 153, 0.15);
+        --aviato-shadow-hover: rgba(236, 72, 153, 0.25);
+    }
+
+    .aviato-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--aviato-bg-gradient-start), var(--aviato-bg-gradient-mid), var(--aviato-bg-gradient-end));
+        padding: 2rem 0;
+    }
+
+    .aviato-card {
+        background: var(--aviato-card-bg);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid var(--aviato-border);
+        box-shadow: 0 10px 40px var(--aviato-shadow);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .aviato-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 50px var(--aviato-shadow-hover);
+        }
+
+    .aviato-title {
+        color: var(--aviato-pink);
+        font-weight: 700;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg,var(--aviato-pink),var(--aviato-pink-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .aviato-song-title {
+        color: var(--aviato-text-primary);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .aviato-artist {
+        color: var(--aviato-purple);
+        font-size: 1.1rem;
+    }
+
+    .aviato-alert {
+        background: linear-gradient(135deg, var(--aviato-light-bg), var(--aviato-lighter-bg));
+        border-left: 4px solid var(--aviato-pink);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .aviato-album-cover {
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .aviato-album-cover:hover {
+            transform: scale(1.05);
+        }
+
+    .btn-aviato-primary {
+        background: linear-gradient(135deg,var(--aviato-pink),var(--aviato-pink-light));
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px var(--aviato-shadow);
+    }
+
+    .btn-aviato-outline {
+        border: 2px solid var(--aviato-pink);
+        color: var(--aviato-pink);
+        background: transparent;
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .btn-aviato-secondary {
+        background: var(--aviato-light-bg);
+        border: 1px solid var(--aviato-border);
+        color: var(--aviato-text-secondary);
+        padding: 0.5rem 1.5rem;
+        border-radius: 10px;
+    }
+
+    .aviato-info-card {
+        background: linear-gradient(135deg, var(--aviato-light-bg), var(--aviato-lighter-bg));
+        border: 1px solid var(--aviato-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+    }
+
+    .aviato-info-title {
+        color: var(--aviato-pink);
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+
+    .aviato-footer {
+        color: var(--aviato-text-muted);
+        font-size: 0.875rem;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--aviato-border);
+    }
+
+    .aviato-no-cover {
+        background: var(--aviato-light-bg);
+        border: 2px dashed var(--aviato-border);
+        border-radius: 16px;
+        color: var(--aviato-text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+    }
+
+    hr {
+        border-color: var(--aviato-border);
+        opacity: 0.5;
+    }
+</style>
+
+<div class="aviato-page">
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-md-10 offset-md-1">
+                <h1 class="aviato-title mb-3">@ViewData["Title"]</h1>
+
+                @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+                {
+
+                    <div class="aviato-alert" role="alert">
+                        <strong style="color: var(--aviato-pink);">Notice:</strong>
+                        <span style="color: var(--aviato-text-secondary);">@Model.ErrorMessage</span>
+                    </div>
+                }
+
+
+                @if (Model != null && Model.HasSong)
+                {
+                    <div class="aviato-card mb-4">
+                        <div class="row g-0">
+
+                            <div class="col-md-4 d-flex align-items-center justify-content-center p-3">
+                                @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                                {
+
+                                    <img src="@Model.CoverImageUrl" alt="Album cover for @Model.Name" class="aviato-album-cover img-fluid" style="max-height:280px;" />
+                                }
+                                else
+                                {
+
+                                    <div class="aviato-no-cover" style="width:100%;">
+                                        <span>No cover available</span>
+
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h2 class="aviato-song-title">@Model.Name</h2>
+
+                                    <p class="aviato-artist mb-3">@Model.GetArtistDisplay()</p>
+
+                                    @if (!string.IsNullOrEmpty(Model.SpotifyUrl))
+                                    {
+
+                                        <p>
+                                            <a class="btn-aviato-primary btn btn-sm" href="@Model.SpotifyUrl" target="_blank" rel="noopener noreferrer">
+
+                                                Open in Spotify
+                                            </a>
+
+                                        </p>
+                                    }
+
+                                    <hr />
+
+
+                                    <div class="d-flex gap-2 flex-wrap mb-3">
+                                        @* Agregado mb-3 para separar de la forma de guardar *@
+                                        <form asp-controller="SpotifyAuth" asp-action="Logout" method="post" class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn-aviato-secondary btn btn-sm">Sign out</button>
+                                        </form>
+
+
+                                        <a asp-controller="SpotifyAuth" asp-action="TopSong" class="btn-aviato-outline btn btn-sm">Refresh</a>
+
+                                        <a asp-controller="Home" asp-action="Index" class="btn btn-link btn-sm" style="color: var(--aviato-purple);">Back to home</a>
+                                    </div>
+
+                                    @* Save form (Corrected structure for notes) *@
+                                    <div class="mt-3">
+                                        <form asp-controller="SpotifyAuth" asp-action="SaveTopSong" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="songName" value="@Model.Name" />
+                                            <input type="hidden" name="artists" value='@string.Join(", ", Model.Artists ?? Array.Empty<string>())' />
+                                            <input type="hidden" name="spotifyUrl" value="@Model.SpotifyUrl" />
+
+                                            <div class="mb-2">
+                                                <label for="userNoteTopSong" class="form-label small text-muted">add a note (optional):</label>
+                                                @* Ajuste: Pre-llenar y deshabilitar si ya está guardado *@
+                                                <textarea id="userNoteTopSong" name="userNotes" class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="why did you save this song?" @(Model.IsSaved ? "disabled" : "")>@Model.UserNote</textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn-aviato-primary btn btn-sm" @(Model.IsSaved ? "disabled" : "")>
+                                                @(Model.IsSaved ? "Saved" : "Save this song")
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="aviato-info-card mb-3">
+                        <h5 class="aviato-info-title">Why this track?</h5>
+                        <p class="mb-0" style="color: var(--aviato-text-secondary);">
+                            This is one of your most-played tracks recently according to Spotify's "Top tracks"
+
+                        </p>
+                    </div>
+
+                    @* Insights (if present) *@
+                    @if (Model.InsightsPackage != null)
+
+                    {
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Insights — Top 1 (this track)</h5>
+                            <p class="mb-2" style="color: var(--aviato-text-secondary);">@Model.InsightsPackage.Top1.Summary</p>
+
+                            <ul class="mb-0" style="color:var(--aviato-text-primary);
+        list-style:none; padding-left:0;">
+                                @foreach (var item in Model.InsightsPackage.Top1.Insights ?? Array.Empty<string>())
+                                {
+
+                                    <li style="margin-bottom:0.4rem;">• @item</li>
+                                }
+                            </ul>
+                        </div>
+
+
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Insights — Top 5</h5>
+                            <p class="mb-2" style="color: var(--aviato-text-secondary);">@Model.InsightsPackage.Top5.Summary</p>
+
+                            <ul class="mb-0" style="color:var(--aviato-text-primary); list-style:none;
+        padding-left:0;">
+                                @foreach (var item in Model.InsightsPackage.Top5.Insights ?? Array.Empty<string>())
+                                {
+
+                                    <li style="margin-bottom:0.4rem;">• @item</li>
+                                }
+                            </ul>
+                        </div>
+
+                    }
+
+                    @* Recent history *@
+                    @if (Model.RecentHistory != null && Model.RecentHistory.Length > 0)
+                    {
+
+                        <div class="aviato-card mb-3 p-3">
+                            <h5 class="aviato-info-title">Recent saved songs</h5>
+                            <ul class="list-unstyled mb-0">
+
+                                @foreach (var rec in Model.RecentHistory)
+                                {
+                                    <li class="mb-2">
+
+                                        <strong>@rec.SongName</strong> <span class="text-muted">— @rec.Artists</span>
+
+                                        @* NUEVO: Muestra la nota del usuario si existe *@
+                                        @if (!string.IsNullOrWhiteSpace(rec.UserNotes))
+                                        {
+                                            <span class="badge rounded-pill bg-light text-secondary ms-2">Nota: @rec.UserNotes</span>
+                                        }
+
+                                        @if (!string.IsNullOrEmpty(rec.SpotifyUrl))
+                                        {
+
+                                            <a href="@rec.SpotifyUrl" target="_blank" class="btn btn-link btn-sm">Open</a>
+                                        }
+
+                                        <div class="text-muted small">Saved @rec.RetrievedAt.ToLocalTime().ToString("g")</div>
+                                    </li>
+                                }
+
+                            </ul>
+                        </div>
+                    }
+
+                    @* Recommendations Load Section (New: replaces old @if (Model.RecommendationResult 
+                        != null) block) *@
+                    <div class="aviato-card mb-3 p-3">
+                        <h5 class="aviato-info-title">Recommendations for you</h5>
+
+                        <button id="loadRecommendationsBtn" class="btn-aviato-primary btn btn-sm mb-3">
+
+                            Load Recommendations
+                        </button>
+
+                        <div id="loadingMessage" style="display: none;
+    color: var(--aviato-pink-light);">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Loading recommendations...
+                        </div>
+
+
+                        <div id="recommendationsContainer" class="row">
+                        </div>
+
+                        <div id="errorMessage" class="aviato-alert" style="display: none;
+    border-left: 4px solid var(--aviato-rose);" role="alert">
+                            <strong style="color: var(--aviato-rose);">Error:</strong>
+                            <span id="errorText" style="color: var(--aviato-text-secondary);"></span>
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="aviato-card">
+
+                        <div class="card-body text-center py-5">
+                            <h4 class="aviato-song-title">No top track available</h4>
+                            <p style="color: var(--aviato-text-secondary);" class="mb-4">
+
+                                We couldnt find a top track for your account. Make sure youve granted permission to read your top tracks.
+                            </p>
+
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+
+                                <a asp-controller="SpotifyAuth" asp-action="Login" asp-route-returnUrl='@Url.Action("TopSong", "SpotifyAuth")' class="btn-aviato-primary btn">Log in with Spotify</a>
+                                <a asp-controller="Home" asp-action="Index" class="btn-aviato-outline btn">Back to home</a>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <footer class="aviato-footer text-center">
+            <div>
+
+                <span>Spotify data provided by the Spotify Web API</span> ·
+            </div>
+        </footer>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Selectors
+            const loadBtn = $('#loadRecommendationsBtn');
+            const loadingMessage = $('#loadingMessage');
+            const recommendationsContainer = $('#recommendationsContainer');
+            const errorMessage = $('#errorMessage');
+            const errorText = $('#errorText');
+            // Helper function to render a single track card based on the API response structure
+            function renderTrackCard(track) {
+                // The service returns 'artists' as a property of the track object inside the array.
+                const artists = track.artists ? track.artists.join(', ') : 'unknown artist';
+                // This structure mimics the look of the previous recommendation list.
+                let html = `
+                    <div class="col-md-6 mb-3" id="rec-track-${track.id}">
+                        <div class="d-flex gap-2 align-items-center">
+                            <div>
+
+                                <div style="font-weight:600;">${track.name}</div>
+                                <div class="text-muted small">${artists}</div>
+                                <div class="mt-1 d-flex gap-2 align-items-center">
+
+                                    ${track.spotifyUrl ?
+                                        `<a href="${track.spotifyUrl}" target="_blank" class="btn-aviato-outline btn btn-sm">open in spotify</a>` : ''}
+
+                                    <button type="button"
+                                        class="btn-aviato-secondary btn btn-sm save-rec-btn"
+                                        data-name="${track.name}"
+                                        data-artists="${artists}"
+                                        data-url="${track.spotifyUrl}"
+                                        data-id="${track.id}"
+                                        title="save this song to your history">
+                                        save
+                                    </button>
+
+                                    ${track.previewUrl ? `
+                                        <audio controls preload="none" style="height:34px; vertical-align:middle;">
+                                            <source src="${track.previewUrl}" type="audio/mpeg" />
+
+                                            your browser does not support the audio element.
+                                        </audio>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+                return html;
+            }
+
+            // Main AJAX function
+            loadBtn.on('click', function () {
+                // 1. Setup UI for loading state
+                loadBtn.hide();
+                loadingMessage.show();
+
+                recommendationsContainer.empty();
+                errorMessage.hide();
+                errorText.empty();
+
+                // Get the antiforgery token once (for POST)
+                const token = $('input[name="__RequestVerificationToken"]').val();
+
+                // 2. Perform the async call
+                $.ajax({
+                    url: '@Url.Action("GetRecommendations", "SpotifyAuth")',
+
+                    method: 'POST', // CORRECCIÓN: Usar POST para coincidir con el controlador.
+                    dataType: 'json',
+                    // Enviar el token en el cuerpo para peticiones POST.
+                    data: {
+                         __RequestVerificationToken: token
+                    },
+                    success: function (recResult) {
+                        loadingMessage.hide();
+
+
+                        if (recResult.success && recResult.recommendations && recResult.recommendations.length > 0) {
+                            // 3. Render successful results
+                            let html = '';
+
+                            // The property name is 'recommendations' based on the C# model RecommendationResult
+                            recResult.recommendations.forEach(function (track) {
+                                html += renderTrackCard(track);
+                            });
+                            recommendationsContainer.html(html);
+                        } else {
+                            // 4. Handle failed/empty results
+                            // The property name is 'messages' based on the C# model RecommendationResult
+
+                            let message = recResult.messages && recResult.messages.length > 0
+                                          ?
+                            recResult.messages.join(' ')
+                                          : 'no candidate tracks found.';
+                            errorText.text(message);
+                            errorMessage.show();
+                            loadBtn.show(); // Allow user to retry loading
+                        }
+                    },
+                    error: function (xhr, status, error) {
+
+                        // 5. Handle AJAX/Server error
+                        loadingMessage.hide();
+                        errorText.text('an unexpected error occurred while fetching recommendations. check your console for details. status: ' + status);
+                        errorMessage.show();
+                        loadBtn.show();
+                        // Allow user to retry loading
+                    }
+                });
+            });
+
+            // Event handler for saving a recommended track (delegation since buttons are dynamic)
+            recommendationsContainer.on('click', '.save-rec-btn', function() {
+                const btn = $(this);
+                const name = btn.data('name');
+                const artists = btn.data('artists');
+                const url = btn.data('url');
+                const trackId = btn.data('id');
+
+                if (btn.is(':disabled')) return;
+
+                btn.prop('disabled', true).text('saving...');
+
+                // Get the antiforgery token
+                const token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    url: '@Url.Action("SaveRecommendation", "SpotifyAuth")',
+                    method: 'POST',
+                    data: {
+                        songName: name,
+                        artists: artists,
+                        spotifyUrl: url,
+                        // Se incluye una nota por defecto para la recomendación
+                        userNotes: `saved from recommendations list (id: ${trackId})`,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            btn.text('saved');
+                            // Disable permanently and change style to indicate saved state
+                            btn.prop('disabled', true);
+                            btn.removeClass('btn-aviato-secondary').addClass('btn-success').css('color', 'white');
+                        } else {
+                            btn.text('error');
+                            btn.prop('disabled', false);
+                            alert('error saving song: ' + response.message);
+                        }
+                    },
+                    error: function () {
+                        btn.text('failed');
+                        btn.prop('disabled', false);
+                        alert('connection error. could not save song.');
+                    }
+                });
+            });
+        });
+    </script>
+}
